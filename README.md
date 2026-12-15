@@ -1,64 +1,66 @@
 # Readbait
 
-Readbait превращает папку текстов (философия, нон-фикшн, статьи, научные работы, исходный код) в ленту карточек, похожую на соцсеть: листаешь, как короткие посты, только вместо постов куски книг.
+**English** | [Русский](README.ru.md)
 
-Всё написано на Rust и работает локально: на компьютере (Linux, окно на egui) и на Android (APK). Сети приложение не использует, за читателем не следит. Проект некоммерческий.
+Readbait turns a folder of texts (philosophy, non-fiction, articles, research papers, source code) into a social-media-style card feed: you scroll through short posts, except each post is a chunk of a book.
 
-## Что умеет
+Everything is written in Rust and runs locally on desktop (Linux, `egui` window) and Android (APK). The app makes no network requests and does not track the reader. Non-commercial project.
 
-- **Конвертация** PDF, DjVu, EPUB, FB2, DOCX, HTML, TXT/MD и исходников в `text.md` + картинки. Для PDF и DjVu каждая страница проверяется отдельно: текстовый слой, плохой слой или скан.
-- **OCR сканов** (PP-OCRv5 mobile через `rten`, русский и английский). Распознаются только страницы, где нужен OCR; работает в фоне, с очередью и продолжением после перерыва.
-- **Резчик** режет текст на карточки по 400–1200 символов (цель около 700), по границам абзацев и предложений. Размер меняется ползунком в ⚙.
-- **Классификация и фильтр**: у карточек есть метки (мусор, оглавление и т. п.), фильтр в ⚙ скрывает их, ничего не удаляя.
-- **Порядок ленты** задают моды `.so` с C-интерфейсом: «По порядку», «Рандом» и другие.
-- **Модули интерфейса**: словарь по тапу на слово (Wiktionary и WordNet), сжатие текста двойным тапом, закладки, заметки и выделения, «Скрытое», «Слово дня», библиотека с обложками.
-- **Язык интерфейса**: русский и английский (переключается на лету в ⚙).
-- **Геймификация**: прочитанные байты начисляются как валюта, за неё долгим нажатием покупается карточка в коллекцию (с редкостью и «созвездием» понятий).
+## Features
 
-## Структура репозитория
+- **Conversion**: PDF, DjVu, EPUB, FB2, DOCX, HTML, TXT/MD, and source code into `text.md` + images. For PDF and DjVu, each page is checked individually: text layer, broken text layer, or scan.
+- **Scan OCR** (PP-OCRv5 mobile via `rten`, Russian and English). Only pages that need OCR are recognized; runs in the background with a persistent queue and resume support.
+- **Cutter**: splits text into 400–1200 character cards (target ~700) along paragraph and sentence boundaries. Target size is adjustable via a slider in ⚙.
+- **Classification and filtering**: cards carry labels (junk, table of contents, etc.); the filter in ⚙ hides them non-destructively.
+- **Feed order**: controlled by `.so` mods with a C ABI ("Sequential", "Random", and others).
+- **UI modules**: tap-a-word dictionary (Wiktionary and WordNet), double-tap text compression, bookmarks, notes and highlights, "Hidden", "Word of the day", and a cover-based library.
+- **UI language**: Russian and English (switched live in ⚙).
+- **Gamification**: bytes read accrue as currency used on long press to collect cards (with rarity tiers and a concept constellation).
 
-| Папка | Что там |
+## Repository layout
+
+| Directory | Contents |
 |---|---|
-| `feed_app/` | Приложение: workspace из `app` (окно и Android), `rb_cards` (резчик, метки), `rb_mod` (общие типы для модов), `squeeze` (сжатие). |
-| `feed_app/mods/` | Моды: `order/*` (порядок ленты), `compress/natasha` (сжатие), `topic` (программа `rb_topic` для «Слова дня»). |
-| `feed_app/android/` | Сборка APK без Android Studio: `build.sh`, манифест, Java-обёртка. |
-| `convert_bench/rust/` | Конвертер `rb-convert` (форматы, разметка страниц, OCR). |
-| `cards_proto/` | Утилиты резчика из командной строки: `cards_proto`, `feed_data`, `rb-classify`. |
-| `ocr/models/` | Модели OCR (в git не входят, см. ниже). |
-| `android/env.sh` | Пути к Android SDK, NDK и JDK. |
+| `feed_app/` | Application workspace: `app` (desktop & Android), `rb_cards` (cutter, labels), `rb_mod` (shared mod types), `squeeze` (compression). |
+| `feed_app/mods/` | Mods: `order/*` (feed ordering), `compress/natasha` (compression), `topic` (`rb_topic` helper for "Word of the day"). |
+| `feed_app/android/` | APK build without Android Studio: `build.sh`, manifest, Java wrapper. |
+| `convert_bench/rust/` | `rb-convert` converter (formats, page layout, OCR). |
+| `cards_proto/` | CLI utilities for the cutter pipeline: `cards_proto`, `feed_data`, `rb-classify`. |
+| `ocr/models/` | OCR models (not in git, see below). |
+| `android/env.sh` | Paths to Android SDK, NDK, and JDK. |
 
-## Сборка и запуск на компьютере (Linux)
+## Building and running on desktop (Linux)
 
-Нужен Rust 1.85+ (edition 2024). Для сжатия на Python-запасном пути нужен `python3`.
+Requires Rust 1.85+ (edition 2024). The Python compression fallback requires `python3`.
 
-### 1. Сторонние файлы (не в git)
+### 1. Third-party files (not in git)
 
-- **PDFium** для PDF: готовая сборка (например, [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)), распаковать в `convert_bench/third_party/pdfium/` так, чтобы был `convert_bench/third_party/pdfium/lib/libpdfium.so`. Другое место можно указать через `PDFIUM_DIR`.
-- **Модели OCR** в `ocr/models/` (или в папку из `RB_OCR_MODELS`):
-  - `det.onnx`: [PP-OCRv5_mobile_det_infer.onnx](https://huggingface.co/tamnvcc/PaddleOCRv5/resolve/main/PP-OCRv5_mobile_det_infer.onnx), переименовать в `det.onnx`;
-  - `rec.onnx` и `dict.txt`: [monkt/paddleocr-onnx, languages/eslav](https://huggingface.co/monkt/paddleocr-onnx/tree/main/languages/eslav).
+- **PDFium** for PDF: unpack a prebuilt binary (e.g., [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries)) into `convert_bench/third_party/pdfium/` so that `convert_bench/third_party/pdfium/lib/libpdfium.so` exists. You can point to another location via `PDFIUM_DIR`.
+- **OCR models** in `ocr/models/` (or in the directory set by `RB_OCR_MODELS`):
+  - `det.onnx`: [PP-OCRv5_mobile_det_infer.onnx](https://huggingface.co/tamnvcc/PaddleOCRv5/resolve/main/PP-OCRv5_mobile_det_infer.onnx), renamed to `det.onnx`;
+  - `rec.onnx` and `dict.txt`: [monkt/paddleocr-onnx, languages/eslav](https://huggingface.co/monkt/paddleocr-onnx/tree/main/languages/eslav).
 
-  Без моделей всё работает, кроме OCR сканов.
+  Everything works without the models except scan OCR.
 
-### 2. Конвертер
+### 2. Converter
 
 ```sh
 cd convert_bench/rust
-cargo build --release      # даёт target/release/rb-convert
+cargo build --release      # produces target/release/rb-convert
 ```
 
-Приложение ищет его именно там: без него книги из ⚙ не добавляются.
+The app looks for the binary there; without it, books cannot be added from ⚙.
 
-### 3. Приложение
+### 3. App
 
 ```sh
 cd feed_app
 ./run.sh
 ```
 
-`run.sh` собирает моды порядка из `mods/order/*` в `mods/order/<имя>.so`, собирает `rb_topic`, один раз ставит `compress/.venv` (natasha + spaCy) и выгружает модели сжатия в `data/squeeze/`, затем запускает `cargo run --release -p readbait`. Если необязательная часть не собралась, лента работает без неё.
+`run.sh` builds order mods from `mods/order/*` into `mods/order/<name>.so`, builds `rb_topic`, sets up `compress/.venv` (natasha + spaCy) on the first run and exports compression models into `data/squeeze/`, then runs `cargo run --release -p readbait`. If an optional part fails to build, the feed still runs without it.
 
-Мод сжатия на Rust `run.sh` не собирает. Его собирают вручную:
+`run.sh` does not build the Rust compression mod. Build it manually if needed:
 
 ```sh
 cd feed_app/mods/compress/natasha
@@ -66,116 +68,116 @@ cargo build --release
 cp target/release/libnatasha.so ../natasha.so
 ```
 
-Без него сжатие идёт через Python-скрипт `compress/squeeze.py`.
+Without it, compression falls back to the Python script `compress/squeeze.py`.
 
-### Словарь (необязательно)
+### Dictionary (optional)
 
-Всплывающий словарь читает `feed_app/data/dict/ru.bin` и `en.bin`, их собирает `rb-dict`:
+The tap-to-define popup reads `feed_app/data/dict/ru.bin` and `en.bin`, built by `rb-dict`:
 
 ```sh
 cd feed_app
-# русский: дамп Викисловаря с kaikki.org (ru-extract.jsonl.gz)
+# Russian: Wiktionary dump from kaikki.org (ru-extract.jsonl.gz)
 zcat ru-extract.jsonl.gz | cargo run --release --bin rb-dict ru - data/dict
-# английский: распакованный WordNet 3.0
+# English: unpacked WordNet 3.0
 cargo run --release --bin rb-dict en path/to/WordNet-3.0/dict data/dict
 ```
 
-### Тесты
+### Tests
 
 ```sh
 cd feed_app && cargo test --release -p readbait
 ```
 
-Часть тестов (`core_ui/ui_check.rs`, `render_test.rs`) читает настоящую библиотеку из `convert_bench/out/rust/auto` и без неё не пройдёт. Тесты тяжёлые: на слабой машине лучше запускать с `-j 2`.
+Some tests (`core_ui/ui_check.rs`, `render_test.rs`) read a real library from `convert_bench/out/rust/auto` and will fail without it. Tests are heavy: pass `-j 2` on weaker machines.
 
-## Сборка APK
+## Building the APK
 
 ```sh
-source android/env.sh           # SDK, NDK, JDK в ~/Android (переменные можно переопределить)
+source android/env.sh           # SDK, NDK, JDK under ~/Android (variables can be overridden)
 feed_app/android/build.sh       # APK: feed_app/android/target/apk/readbait.apk
 ```
 
-Кроме сборки для компьютера нужен PDFium для Android: `convert_bench/third_party/pdfium-android/lib/libpdfium.so` (arm64) и `pdfium-android-x64/` для эмулятора. Модели из `ocr/models/` кладутся в APK, если они есть.
+In addition to the desktop setup, Android needs PDFium for Android: `convert_bench/third_party/pdfium-android/lib/libpdfium.so` (arm64) and `pdfium-android-x64/` for the emulator. Models from `ocr/models/` are bundled into the APK if present.
 
-Переменные `build.sh`: `ABIS` (`arm64-v8a` по умолчанию, `x86_64` для эмулятора), `KEYSTORE`, `OUT_APK`, `JOBS`, `SHIP_LIBRARY=1` (положить в APK библиотеку с компьютера; по умолчанию телефон стартует пустым, книги добавляются через системный выбор файлов). Без NDK скрипт собирает своим заменителем из `feed_app/android/ndk/` (список пакетов apt указан в начале `build.sh`).
+`build.sh` variables: `ABIS` (`arm64-v8a` by default, `x86_64` for emulator), `KEYSTORE`, `OUT_APK`, `JOBS`, `SHIP_LIBRARY=1` (bundle the desktop library into the APK; by default the phone starts empty and books are added via the system file picker). Without the NDK, the script builds using its stub in `feed_app/android/ndk/` (the apt package list is at the top of `build.sh`).
 
-**Ключ подписи.** Если `android/readbait.keystore` нет, `build.sh` создаёт его сам. Храните его: обновление, подписанное другим ключом, не встанет поверх установленного приложения. В git ключ не попадает (`*.keystore` в `.gitignore`).
+**Signing key.** If `android/readbait.keystore` is missing, `build.sh` generates it automatically. Back it up: an update signed with a different key cannot be installed over an existing app. The keystore is excluded from git (`*.keystore` in `.gitignore`).
 
-## Как добавить источники
+## Adding sources
 
-**Из приложения.** ⚙ → Библиотека → «+ Добавить», выбрать файлы. Каждый файл проходит через `rb-convert --engine auto` в папку источников, потом нарезается только новый источник. Одинаковые файлы и одинаковые тексты второй раз не добавляются. Сканы уходят в фоновую очередь OCR, полоса прогресса видна в ⚙. Убранный источник на компьютере переезжает в `removed_sources/` рядом с папкой источников, а не удаляется.
+**From the app.** ⚙ → Library → "+ Add", pick files. Each file runs through `rb-convert --engine auto` into the sources directory, and only the newly added source is cut. Identical files and identical texts are not added twice. Scans go to the background OCR queue with a progress bar shown in ⚙. Removing a source on desktop moves it to `removed_sources/` next to the sources directory instead of deleting it.
 
-**Вручную.** Источник — это папка с `text.md`, `meta.json` и `images/`. Папка источников по умолчанию `convert_bench/out/rust/auto/`. Можно указать другую ключом `converted_dir` в `feed_app/data/settings.json` или первым аргументом `readbait <папка>`. Сконвертировать файлы пачкой:
+**Manually.** A source is a directory containing `text.md`, `meta.json`, and `images/`. The default sources directory is `convert_bench/out/rust/auto/`. You can override it via `converted_dir` in `feed_app/data/settings.json` or as the first argument `readbait <dir>`. Batch convert files:
 
 ```sh
-convert_bench/rust/target/release/rb-convert batch convert_bench/out/rust/auto книги/*.pdf книги/*.epub
+convert_bench/rust/target/release/rb-convert batch convert_bench/out/rust/auto books/*.pdf books/*.epub
 ```
 
-Скан отдельно: `rb-convert ocr [--pages 0..3] [--resume] скан.pdf папка_вывода` (все опции: `rb-convert ocr` без аргументов).
+OCR a single scan: `rb-convert ocr [--pages 0..3] [--resume] scan.pdf out_dir` (run `rb-convert ocr` with no arguments for all options).
 
-Нарезка карточек делается при загрузке и кешируется по каждому источнику (`source_feed.json` в его папке).
+Card cutting runs on load and is cached per source (`source_feed.json` in its folder).
 
-## Как писать моды и модули
+## Writing mods and modules
 
-Расширять можно двумя способами: моды подгружаются как `.so` и не требуют пересборки приложения, модули встроены в код.
+Readbait can be extended in two ways: mods are loaded dynamically as `.so` files without recompiling the app, while UI modules are compiled in.
 
-### Мод порядка ленты (`mods/order/`)
+### Feed order mod (`mods/order/`)
 
-Крейт типа `cdylib`, одна функция:
+A `cdylib` crate with one function:
 
 ```rust
 use rb_mod::{Card, Rng, export_order};
 
-// cards: карточки после фильтра; вернуть перестановку индексов 0..cards.len()
+// cards: cards after filtering; return a permutation of indices 0..cards.len()
 fn order(cards: &[Card], seed: u32) -> Vec<usize> {
     let mut v: Vec<usize> = (0..cards.len()).collect();
     v.sort_by_key(|&i| (cards[i].pos, cards[i].src));
     v
 }
 
-export_order!("Название в настройках", order);
+export_order!("Name in settings", order);
 ```
 
-У `Card` есть поля `src`, `pos`, `kind` (0 проза, 1 диалог, 2 техн., 3 код), `entry` и `quality`. Для образца смотрите `mods/order/random`. Папку с `Cargo.toml` (зависимость `rb_mod = { path = "../../../rb_mod" }`) кладите в `feed_app/mods/order/<имя>/`: `run.sh` соберёт её в `mods/order/<имя>.so`, и мод появится в ⚙ → Лента. Готовый `.so` можно просто положить туда же. Мод может быть на любом языке, если экспортирует C-функции `rb_abi_version`, `rb_order_name` и `rb_order` (описаны в `feed_app/rb_mod/src/lib.rs`). Паника или неверный результат делают мод серым, приложение при этом не падает.
+`Card` exposes `src`, `pos`, `kind` (0 prose, 1 dialogue, 2 tech, 3 code), `entry`, and `quality`. See `mods/order/random` for an example. Place a crate directory with `Cargo.toml` (`rb_mod = { path = "../../../rb_mod" }`) under `feed_app/mods/order/<name>/`: `run.sh` builds it into `mods/order/<name>.so` and it appears in ⚙ → Feed. You can also drop a prebuilt `.so` there directly. A mod can be written in any language as long as it exports the C symbols `rb_abi_version`, `rb_order_name`, and `rb_order` (documented in `feed_app/rb_mod/src/lib.rs`). A panic or invalid permutation greys out the mod without crashing the app.
 
-### Мод сжатия (`mods/compress/`)
+### Compression mod (`mods/compress/`)
 
-C-интерфейс с JSON на входе и выходе: `rb_compress_init`, `rb_compress`, `rb_compress_free` и другие. Он описан в шапке `feed_app/mods/compress/natasha/src/lib.rs`. Приложение берёт первый `.so` из `mods/compress/`, который загрузился, с моделями из `data/squeeze/`.
+C ABI with JSON input/output: `rb_compress_init`, `rb_compress`, `rb_compress_free`, and related symbols documented at the top of `feed_app/mods/compress/natasha/src/lib.rs`. The app loads the first `.so` in `mods/compress/` that initializes with the models in `data/squeeze/`.
 
-### Мод классификации (`mods/classify/`)
+### Classification mod (`mods/classify/`)
 
-Ставит карточкам метки и числовые признаки, сам ничего не скрывает. Интерфейс (`export_classify!`) описан в `feed_app/rb_mod/src/classify.rs`, запускает `rb-classify` из `cards_proto`. Готовых модов этого типа в репозитории пока нет.
+Assigns labels and numeric features to cards without hiding anything on its own. The interface (`export_classify!`) is defined in `feed_app/rb_mod/src/classify.rs` and is run by `rb-classify` from `cards_proto`. No ready-made mods of this kind are in the repository yet.
 
-### Модуль интерфейса (`feed_app/app/src/modules/`)
+### UI module (`feed_app/app/src/modules/`)
 
-Модуль — одна функция приложения от начала до конца: свой триггер, состояние, отрисовка и свой кусок ⚙. Ядро (`core_ui/`) отвечает за ленту, ввод, ⚙ и тему, а модуль видит приложение только через `Cx`.
+A module implements one feature end to end: trigger, state, rendering, and its section in ⚙. The core (`core_ui/`) handles the feed, input, ⚙, and theme; a module interacts with the app solely through `Cx`.
 
-1. Создайте `modules/<имя>.rs` с типом, реализующим трейт `Module` (`core_ui/module.rs`). У всех методов пустая реализация по умолчанию, пишите только нужные: `event` (тап по слову, двойной тап, долгое нажатие, смена библиотеки), `keys`, `pointer`, `poll` (фоновая работа), `settings` для своего `Slot` в ⚙, `load`/`save` для своего ключа в `settings.json`, `card_text`, кнопки слева от ⚙.
-2. Объявите в файле `pub(crate) const ORDER: u32 = …;` и `pub(crate) fn new() -> Box<dyn crate::core_ui::Module>`. `build.rs` автоматически находит такие файлы и подключает их в `modules/mod.rs` по возрастанию `ORDER`: первый модуль, ответивший `Flow::Eat`, забирает ввод. Если модуль не нужен на телефоне, поставьте `#[cfg(not(target_os = "android"))]` в начале файла.
-3. Если модулю не хватает возможности, она добавляется в ядро в одном месте: новый вариант `Event`, метод `Cx`, метод `Module` с пустым умолчанием или новый `Slot`. Модули друг друга не видят, общие данные хранит ядро.
+1. Create `modules/<name>.rs` implementing the `Module` trait (`core_ui/module.rs`). All trait methods have empty default implementations, so implement only what you need: `event` (word tap, double tap, long press, library switch), `keys`, `pointer`, `poll` (background work), `settings` for a `Slot` in ⚙, `load`/`save` for a key in `settings.json`, `card_text`, or buttons to the left of ⚙.
+2. Declare `pub(crate) const ORDER: u32 = …;` and `pub(crate) fn new() -> Box<dyn crate::core_ui::Module>` in the file. `build.rs` automatically discovers these files and wires them into `modules/mod.rs` in ascending `ORDER`: the first module returning `Flow::Eat` claims the input. Put `#![cfg(not(target_os = "android"))]` at the top of the file if a module is desktop-only.
+3. If a module needs a new capability, add it to the core in one place: a new `Event` variant, `Cx` method, defaulted `Module` method, or `Slot`. Modules do not reference each other; shared state lives in the core.
 
-Примеры от простого к сложному: `hidden.rs`, `word.rs`, `marks.rs`, `ocr.rs`.
+Examples from simple to complex: `hidden.rs`, `word.rs`, `marks.rs`, `ocr.rs`.
 
-## Данные
+## Data
 
-Всё, что приложение пишет, лежит в `feed_app/data/` и в git не попадает: настройки, журнал чтения, заметки, начисленные байты (`earned.json`), коллекция, кеши, отчёты о падениях (`data/crash/`). Отчёты остаются на устройстве и никуда не отправляются.
+Everything the app writes lives in `feed_app/data/` and is ignored by git: settings, reading log, notes, earned bytes (`earned.json`), collection, caches, and crash reports (`data/crash/`). Crash reports stay on the device and are never uploaded.
 
-## Лицензия
+## License
 
-Код Readbait распространяется по лицензии MIT, см. [LICENSE](LICENSE).
+Readbait's source code is licensed under the MIT License; see [LICENSE](LICENSE).
 
-Зависимости Rust выпущены под MIT, Apache-2.0, BSD, Zlib, ISC, Unicode-3.0, BSL-1.0 и MPL-2.0 (`cssparser` и `selectors` через `dom_smoothie`, используются без изменений). Все эти лицензии совместимы с MIT.
+Rust dependencies are licensed under MIT, Apache-2.0, BSD, Zlib, ISC, Unicode-3.0, BSL-1.0, and MPL-2.0 (`cssparser` and `selectors` via `dom_smoothie`, used unmodified). All of these licenses are compatible with MIT.
 
-Конвертер может работать с движками `mupdf` (AGPL-3.0) и `html2md` (GPL-3.0). Они нужны только для сравнения и по умолчанию выключены. Если собрать с `--features mupdf,html2md`, весь бинарник подпадает под AGPL/GPL, поэтому такую сборку нельзя распространять под MIT.
+The converter also supports `mupdf` (AGPL-3.0) and `html2md` (GPL-3.0) backends for comparison only, disabled by default. Building with `--features mupdf,html2md` places the resulting binary under AGPL/GPL terms, so such a build cannot be distributed under MIT.
 
-Сторонние файлы в репозиторий не входят, но `build.sh` кладёт их в APK. У каждого своя лицензия, и при распространении APK её условия нужно соблюдать:
+Third-party assets are not tracked in git, but `build.sh` bundles them into the APK. Each has its own license that must be complied with when distributing the APK:
 
-| Что | Лицензия | Условие |
+| Asset | License | Requirement |
 |---|---|---|
-| PDFium (`libpdfium.so`) | BSD-3-Clause, Apache-2.0 | сохранить тексты лицензий (они лежат в архиве pdfium-binaries) |
-| Модели OCR (PaddleOCR PP-OCRv5) | Apache-2.0 | указать источник и лицензию |
-| Словарь `ru.bin` (Викисловарь через kaikki.org) | CC BY-SA 4.0 | указать авторство (Wiktionary, kaikki.org); собранный словарь распространяется под той же лицензией |
-| Словарь `en.bin` (Princeton WordNet 3.0) | WordNet License | сохранить уведомление об авторских правах Princeton |
-| Модели сжатия (Natasha/Slovnet, spaCy `en_core_web_sm`) | MIT | указать авторство |
+| PDFium (`libpdfium.so`) | BSD-3-Clause, Apache-2.0 | retain license texts (included in the `pdfium-binaries` archive) |
+| OCR models (PaddleOCR PP-OCRv5) | Apache-2.0 | credit source and license |
+| `ru.bin` dictionary (Wiktionary via kaikki.org) | CC BY-SA 4.0 | attribute Wiktionary and kaikki.org; the compiled dictionary is under CC BY-SA 4.0 |
+| `en.bin` dictionary (Princeton WordNet 3.0) | WordNet License | retain the Princeton copyright notice |
+| Compression models (Natasha/Slovnet, spaCy `en_core_web_sm`) | MIT | retain attribution |
 
-Шрифты приложение не встраивает, а берёт системные.
+The app does not bundle fonts and uses system fonts instead.
