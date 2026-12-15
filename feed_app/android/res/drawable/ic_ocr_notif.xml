@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Document outline + scan line for status bar notification -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6,2C4.9,2 4,2.9 4,4v16c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V8l-6,-6H6zM13,3.5L18.5,9H13V3.5zM7,11h10v1.6H7V11zM7,14.2h10v1.6H7V14.2zM7,17.4h7v1.6H7V17.4z" />
+</vector>

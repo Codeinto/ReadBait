@@ -1,0 +1,14 @@
+[package]
+name = "algorithmic"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rb_mod = { path = "../../../rb_mod" }
+
+[profile.release]
+opt-level = 3

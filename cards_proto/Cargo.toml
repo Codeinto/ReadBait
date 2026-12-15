@@ -1,0 +1,23 @@
+[package]
+name = "cards_proto"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+blake3 = "1.8.7"
+flate2 = "1.1.11"
+libloading = "0.9"
+lz4_flex = "0.14.2"
+rb_mod = { path = "../feed_app/rb_mod" }
+rb_cards = { path = "../feed_app/rb_cards" }
+rayon = "1.12.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+text-splitter = { version = "0.33.3", features = ["markdown"] }
+unicode-segmentation = "1.13.3"
+zstd = { version = "0.13", default-features = false }
+memmap2 = "0.9"
+
+[profile.release]
+opt-level = 3

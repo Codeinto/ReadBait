@@ -1,0 +1,49 @@
+[package]
+name = "rb-convert"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[features]
+default = ["oxide"]
+# comparison engines only; the phone build goes without them (html2md does not build for Android).
+# mupdf (AGPL-3.0) and html2md (GPL-3.0) are opt-in (`--features mupdf,html2md`): built in, they would make the binary (A)GPL
+html2md = ["dep:html2md"]
+mupdf = ["dep:mupdf"]
+oxide = ["dep:pdf_oxide"]
+
+[dependencies]
+anyhow = "1"
+regex = "1"
+unicode-normalization = "0.1"
+serde_json = "1"
+image = "0.25"
+pdfium-render = "0.9"
+pdf-extract = "0.12"
+lopdf = "0.47"
+pdf_oxide = { version = "0.3", optional = true }
+mupdf = { version = "0.8", optional = true, default-features = false, features = ["base14-fonts"] }
+htmd = "0.6"
+html2md = { version = "0.2", optional = true }
+dom_smoothie = "0.19"
+quick-xml = "0.42"
+rbook = "0.7"
+chardetng = "1"
+encoding_rs = "0.8"
+zip = "9"
+base64 = "0.22"
+percent-encoding = "2"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+png = "0.18"
+rayon = "1"
+hayro-ccitt = "0.5"
+# DjVu text layers, pure Rust (also on the phone)
+djvu-rs = { version = "=1.0.0-rc.1", default-features = false, features = ["std"] }
+# Pure-Rust mobile OCR (PP-OCRv5 via rten)
+rten = { version = "0.28", features = ["mmap"] }
+rten-tensor = "0.28"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+debug = false

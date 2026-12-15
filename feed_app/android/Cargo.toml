@@ -1,0 +1,39 @@
+# Android build of the feed app: the same source (app/src/main.rs) as a cdylib
+# that NativeActivity loads. Built by android/build.sh, not by run.sh.
+[package]
+name = "readbait-android"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+build = "../app/build.rs" # lists the UI modules, as for the desktop build
+
+[lib]
+name = "readbait"
+path = "../app/src/main.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "android-native-activity"] }
+winit = { version = "0.30", features = ["android-native-activity"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+libloading = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust-stemmers = "1"
+tar = { version = "0.4", default-features = false }
+ndk = "0.9"
+rb_mod = { path = "../rb_mod" }
+rb_cards = { path = "../rb_cards" }
+blake3 = "1"
+zstd = { version = "0.13", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+memmap2 = "0.9"
+jni = "0.21"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+strip = true

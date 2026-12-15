@@ -1,0 +1,4 @@
+/target
+/data
+/mods/**/*.so
+/mods/**/Cargo.lock

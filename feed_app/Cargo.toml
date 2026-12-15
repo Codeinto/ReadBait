@@ -1,0 +1,8 @@
+# Readbait feed app. Mods in mods/ are separate crates, built by run.sh.
+[workspace]
+resolver = "3"
+members = ["app", "rb_mod", "rb_cards", "squeeze"]
+exclude = ["mods"]
+
+[profile.release]
+opt-level = 3

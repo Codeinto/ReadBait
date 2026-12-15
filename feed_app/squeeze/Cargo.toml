@@ -1,0 +1,16 @@
+[package]
+name = "rb_squeeze"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Long-press text compression: dependency parsing (ports of Natasha/slovnet and spaCy en_core_web_sm) and the layered passes"
+
+[dependencies]
+fancy-regex = "0.20.2"
+serde_json = "1"
+unicode-general-category = "1.1.0"
+memmap2 = "0.9"
+
+[[bin]]
+name = "rb-squeeze"
+path = "src/bin/rb_squeeze.rs"

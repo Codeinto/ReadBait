@@ -1,0 +1,42 @@
+# Build output
+target/
+*.so
+*.o
+*.a
+
+# Runtime / generated data
+feed_app/data/
+cards_proto/out/
+convert_bench/out/
+
+# Python envs and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded sources and third-party binaries
+convert_bench/third_party/
+feed_app/dict/src/
+ocr/models/
+
+# Android packages, signing keys, archives
+*.apk
+*.aab
+*.keystore
+*.jks
+android/_to_delete/
+*.tgz
+*.tar
+*.tar.gz
+*.gz
+*.zip
+
+# Test inputs (books, papers)
+test_group/
+
+# Misc
+*.log
+.worktrees/
+.xfer_topic/
+.DS_Store
+*.swp

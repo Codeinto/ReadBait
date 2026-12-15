@@ -1,0 +1,17 @@
+[package]
+name = "natasha"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rb_squeeze = { path = "../../../squeeze" }
+serde_json = "1"
+
+[workspace]
+
+[profile.release]
+opt-level = 3

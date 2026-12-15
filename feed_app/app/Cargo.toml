@@ -1,0 +1,30 @@
+[package]
+default-run = "readbait"
+name = "readbait"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+libloading = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust-stemmers = "1"
+rb_mod = { path = "../rb_mod" }
+rb_cards = { path = "../rb_cards" }
+blake3 = "1"
+zstd = { version = "0.13", default-features = false } # dictionary blocks (rbd.rs)
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] } # how well a collected card compresses (sky.rs), as in rb_topic
+memmap2 = "0.9"
+rfd = "0.17"
+
+[[bin]]
+name = "readbait"
+path = "src/main.rs"
+
+[[bin]]
+name = "rb-dict"
+path = "src/bin/rb_dict.rs"
